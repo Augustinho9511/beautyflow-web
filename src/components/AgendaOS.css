@@ -1,0 +1,41 @@
+
+.agenda-wrapper {
+  background-color: #0a0f1d;
+  padding: 24px;
+  border-radius: 12px;
+  color: #ffffff;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  height: 100%;
+}
+
+.rbc-calendar {
+  color: #ffffff;
+  font-family: inherit;
+}
+
+.rbc-month-view, .rbc-time-view, .rbc-header, .rbc-day-bg, .rbc-timeslot-group {
+  border-color: #1e293b !important;
+}
+
+.rbc-today {
+  background-color: rgba(0, 242, 254, 0.05) !important;
+}
+
+.rbc-btn-group button {
+  color: #94a3b8;
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all 0.3s ease;
+}
+.rbc-btn-group button:hover, .rbc-btn-group button.rbc-active {
+  color: #00f2fe;
+  background-color: rgba(0, 242, 254, 0.1);
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+  border-color: rgba(0, 242, 254, 0.5);
+}
+
+.rbc-toolbar-label {
+  font-weight: bold;
+  font-size: 1.2rem;
+  color: #e2e8f0;
+}
