@@ -9,72 +9,139 @@ import ptBR from 'date-fns/locale/pt-BR';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import './AgendaOS.css'; 
 
-const locales = {
-  'pt-BR': ptBR,
-};
+const locales = { 'pt-BR': ptBR };
+const localizer = dateFnsLocalizer({ format, parse, startOfWeek, getDay, locales });
 
-const localizer = dateFnsLocalizer({
-  format,
-  parse,
-  startOfWeek,
-  getDay,
-  locales,
-});
+export const AgendaOs = () => {
+  const [events, setEvents] = useState([
+    {
+      title: 'Exemplo: Corte - Ana',
+      start: new Date(),
+      end: new Date(),
+      status: 'confirmed'
+    }
+  ]);
+  const [showModal, setShowModal] = useState(false);
+  const [selectedSlot, setSelectedSlot] = useState(null);
+  const [novoServico, setNovoServico] = useState({ cliente: '', servico: '' });
 
-const mockEvents = [
-  {
-    title: 'Ana Silva - Corte',
-    start: new Date(2023, 10, 15, 14, 0), // Ano, Mês (0-11), Dia, Hora, Minuto
-    end: new Date(2023, 10, 15, 15, 30),
-    status: 'confirmed'
-  },
-  {
-    title: 'Carlos - Barba',
-    start: new Date(2023, 10, 15, 16, 0),
-    end: new Date(2023, 10, 15, 17, 0),
-    status: 'pending'
-  }
-];
-
-export const AgendaOS = () => {
-  const [events, setEvents] = useState(mockEvents);
-  const eventStyleGetter = (event) => {
-    let neonColor = 'var(--neon-cyan)'; // Padrão
-
-    if (event.status === 'confirmed') neonColor = 'var(--neon-cyan)';
-    if (event.status === 'pending') neonColor = 'var(--neon-orange)';
-    if (event.status === 'canceled') neonColor = 'var(--neon-red)';
-
-    const style = {
-      backgroundColor: 'var(--bg-card)',
-      color: 'var(--text-main)',
-      border: 'none',
-      borderLeft: `4px solid ${neonColor}`,
-      borderRadius: '6px',
-      boxShadow: `0 2px 8px ${neonColor}20`,
-      display: 'block'
-    };
-    
-    return { style };
+  const handleSelectSlot = (slotInfo) => {
+    setSelectedSlot(slotInfo);
+    setShowModal(true);
   };
 
+  const salvarAgendamento = () => {
+    if (novoServico.cliente && novoServico.servico) {
+      const novoEvento = {
+        title: `${novoServico.cliente.toUpperCase()} - ${novoServico.servico}`,
+        start: selectedSlot.start,
+        end: selectedSlot.end,
+        status: 'pending'
+      };
+      setEvents([...events, novoEvento]);
+      fecharModal();
+    }
+  };
+
+  const fecharModal = () => {
+    setShowModal(false);
+    setNovoServico({ cliente: '', servico: '' });
+  };
+
+  const eventStyleGetter = (event) => {
+    let neonColor = '#00f2fe'; // Ciano
+    if (event.status === 'pending') neonColor = '#f59e0b'; // Laranja
+    if (event.status === 'canceled') neonColor = '#ff0844'; // Vermelho
+
+    return {
+      style: {
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+        borderLeft: `4px solid ${neonColor}`,
+        color: '#fff',
+        borderRadius: '4px',
+        padding: '2px 5px'
+      }
+    };
+  };
+
+  const overlayStyle = {
+    position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
+    background: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(4px)',
+    display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 9999
+  };
+
+  const modalStyle = {
+    background: '#151924', border: '1px solid #00f2fe', padding: '30px',
+    borderRadius: '16px', width: '400px', boxShadow: '0 0 30px rgba(0, 242, 254, 0.2)'
+  };
+
+  const inputStyle = {
+    width: '100%', background: '#0b0f19', border: '1px solid #2a2f42',
+    color: 'white', padding: '12px', borderRadius: '8px', marginBottom: '15px', outline: 'none'
+  };
+
+  const labelStyle = { color: '#94a3b8', fontSize: '13px', marginBottom: '5px', display: 'block' };
+
   return (
-    <div className="agenda-wrapper">
-      <h2 style={{ color: 'var(--neon-cyan)', marginBottom: '20px' }}>AGENDA_</h2>
+    <div className="agenda-wrapper" style={{ height: 'calc(100vh - 40px)', position: 'relative' }}>
+      <h2 style={{ color: '#00f2fe', marginBottom: '20px', textShadow: '0 0 10px rgba(0, 242, 254, 0.3)' }}>
+        AGENDA_
+      </h2>
       
-      <div className="calendar-container">
-        <Calendar
-          localizer={localizer}
-          events={events}
-          startAccessor="start"
-          endAccessor="end"
-          defaultView="week"
-          views={['month', 'week', 'day']}
-          culture="pt-BR"
-          eventPropGetter={eventStyleGetter}
-          style={{ height: 'calc(100vh - 150px)' }}
-        />
-      </div>
+      <Calendar
+        localizer={localizer}
+        events={events}
+        startAccessor="start"
+        endAccessor="end"
+        selectable={true}
+        onSelectSlot={handleSelectSlot}
+        eventPropGetter={eventStyleGetter}
+        culture="pt-BR"
+        style={{ height: '90%' }}
+        messages={{
+          next: "Próximo", previous: "Anterior", today: "Hoje",
+          month: "Mês", week: "Semana", day: "Dia"
+        }}
+      />
+
+      {showModal && (
+        <div style={overlayStyle}>
+          <div style={modalStyle}>
+            <h4 style={{ color: '#00f2fe', marginBottom: '20px' }}>Novo Agendamento</h4>
+            
+            <label style={labelStyle}>NOME DO CLIENTE</label>
+            <input 
+              style={inputStyle} 
+              autoFocus
+              value={novoServico.cliente}
+              onChange={(e) => setNovoServico({...novoServico, cliente: e.target.value})}
+            />
+
+            <label style={labelStyle}>SERVIÇO</label>
+            <input 
+              style={inputStyle} 
+              value={novoServico.servico}
+              onChange={(e) => setNovoServico({...novoServico, servico: e.target.value})}
+              placeholder="Ex: Barba, Corte, Unha..."
+            />
+
+            <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+              <button 
+                onClick={salvarAgendamento}
+                style={{ flex: 1, background: '#00f2fe', color: '#0a0f1d', border: 'none', padding: '12px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}
+              >
+                CONFIRMAR
+              </button>
+              <button 
+                onClick={fecharModal}
+                style={{ flex: 1, background: 'transparent', color: '#94a3b8', border: '1px solid #2a2f42', padding: '12px', borderRadius: '8px', cursor: 'pointer' }}
+              >
+                CANCELAR
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

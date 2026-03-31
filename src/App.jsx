@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
-import { AgendaOS } from "./components/AgendaOS";
+import { AgendaOs } from "./components/AgendaOs";
 import PrivateRoute from './components/PrivateRoute';
 import Sidebar from './components/Sidebar';
 
@@ -29,7 +29,7 @@ function App() {
               path="/agenda" 
               element={
                 <PrivateRoute>
-                  <AgendaOS />
+                  <AgendaOs />
                 </PrivateRoute>
               } 
             />
