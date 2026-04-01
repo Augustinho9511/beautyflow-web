@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Calendar, dateFnsLocalizer } from 'react-big-calendar';
 import format from 'date-fns/format';
 import parse from 'date-fns/parse';
@@ -13,21 +13,37 @@ const locales = { 'pt-BR': ptBR };
 const localizer = dateFnsLocalizer({ format, parse, startOfWeek, getDay, locales });
 
 export const AgendaOs = () => {
-  const [events, setEvents] = useState([
-    {
-      title: 'Exemplo: Corte - Ana',
-      start: new Date(),
-      end: new Date(),
-      status: 'confirmed'
+  const [events, setEvents] = useState(() => {
+    const dadosSalvos = localStorage.getItem("@beautyflow:agendamentos");
+    if (dadosSalvos) {
+      const parsed = JSON.parse(dadosSalvos);
+      return parsed.map(ev => ({
+        ...ev,
+        start: new Date(ev.start),
+        end: new Date(ev.end)
+      }));
     }
-  ]);
+    return []; 
+  });
+
   const [showModal, setShowModal] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [novoServico, setNovoServico] = useState({ cliente: '', servico: '' });
 
+  useEffect(() => {
+    localStorage.setItem("@beautyflow:agendamentos", JSON.stringify(events));
+  }, [events]);
+
   const handleSelectSlot = (slotInfo) => {
     setSelectedSlot(slotInfo);
     setShowModal(true);
+  };
+
+  const handleSelectEvent = (event) => {
+    const confirmar = window.confirm(`Deseja remover o agendamento de ${event.title}?`);
+    if (confirmar) {
+      setEvents(events.filter(e => e !== event));
+    }
   };
 
   const salvarAgendamento = () => {
@@ -49,21 +65,21 @@ export const AgendaOs = () => {
   };
 
   const eventStyleGetter = (event) => {
-    let neonColor = '#00f2fe'; // Ciano
-    if (event.status === 'pending') neonColor = '#f59e0b'; // Laranja
-    if (event.status === 'canceled') neonColor = '#ff0844'; // Vermelho
-
+    let neonColor = '#00f2fe';
+    if (event.status === 'pending') neonColor = '#f59e0b';
     return {
       style: {
         backgroundColor: 'rgba(255, 255, 255, 0.05)',
         borderLeft: `4px solid ${neonColor}`,
         color: '#fff',
         borderRadius: '4px',
-        padding: '2px 5px'
+        padding: '2px 5px',
+        fontSize: '12px'
       }
     };
   };
 
+  // --- ESTILOS ---
   const overlayStyle = {
     position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
     background: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(4px)',
@@ -80,8 +96,6 @@ export const AgendaOs = () => {
     color: 'white', padding: '12px', borderRadius: '8px', marginBottom: '15px', outline: 'none'
   };
 
-  const labelStyle = { color: '#94a3b8', fontSize: '13px', marginBottom: '5px', display: 'block' };
-
   return (
     <div className="agenda-wrapper" style={{ height: 'calc(100vh - 40px)', position: 'relative' }}>
       <h2 style={{ color: '#00f2fe', marginBottom: '20px', textShadow: '0 0 10px rgba(0, 242, 254, 0.3)' }}>
@@ -95,6 +109,7 @@ export const AgendaOs = () => {
         endAccessor="end"
         selectable={true}
         onSelectSlot={handleSelectSlot}
+        onSelectEvent={handleSelectEvent}
         eventPropGetter={eventStyleGetter}
         culture="pt-BR"
         style={{ height: '90%' }}
@@ -108,34 +123,25 @@ export const AgendaOs = () => {
         <div style={overlayStyle}>
           <div style={modalStyle}>
             <h4 style={{ color: '#00f2fe', marginBottom: '20px' }}>Novo Agendamento</h4>
-            
-            <label style={labelStyle}>NOME DO CLIENTE</label>
+            <label style={{ color: '#94a3b8', fontSize: '13px' }}>NOME DO CLIENTE</label>
             <input 
               style={inputStyle} 
               autoFocus
               value={novoServico.cliente}
               onChange={(e) => setNovoServico({...novoServico, cliente: e.target.value})}
             />
-
-            <label style={labelStyle}>SERVIÇO</label>
+            <label style={{ color: '#94a3b8', fontSize: '13px' }}>SERVIÇO</label>
             <input 
               style={inputStyle} 
               value={novoServico.servico}
               onChange={(e) => setNovoServico({...novoServico, servico: e.target.value})}
-              placeholder="Ex: Barba, Corte, Unha..."
+              placeholder="Ex: Unha, Cabelo..."
             />
-
-            <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
-              <button 
-                onClick={salvarAgendamento}
-                style={{ flex: 1, background: '#00f2fe', color: '#0a0f1d', border: 'none', padding: '12px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}
-              >
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button onClick={salvarAgendamento} style={{ flex: 1, background: '#00f2fe', color: '#0a0f1d', border: 'none', padding: '12px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
                 CONFIRMAR
               </button>
-              <button 
-                onClick={fecharModal}
-                style={{ flex: 1, background: 'transparent', color: '#94a3b8', border: '1px solid #2a2f42', padding: '12px', borderRadius: '8px', cursor: 'pointer' }}
-              >
+              <button onClick={fecharModal} style={{ flex: 1, background: 'transparent', color: '#94a3b8', border: '1px solid #2a2f42', padding: '12px', borderRadius: '8px', cursor: 'pointer' }}>
                 CANCELAR
               </button>
             </div>
